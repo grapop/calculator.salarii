@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Salariu & Tichete de Masă 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111418;
+    --surface2: #181c24;
+    --border: #222836;
+    --accent: #e8c547;
+    --accent2: #5b8ef5;
+    --green: #3ddc84;
+    --red: #ff5f6d;
+    --orange: #ff9f43;
+    --text: #e8eaf0;
+    --muted: #5c6475;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(91,142,245,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(91,142,245,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+  }
+
+  header { text-align: center; margin-bottom: 52px; }
+
+  .badge-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 2px;
+  }
+
+  .badge-gold   { color: var(--accent);  border: 1px solid rgba(232,197,71,0.35);  background: rgba(232,197,71,0.05); }
+  .badge-blue   { color: var(--accent2); border: 1px solid rgba(91,142,245,0.35);  background: rgba(91,142,245,0.05); }
+  .badge-orange { color: var(--orange);  border: 1px solid rgba(255,159,67,0.35);  background: rgba(255,159,67,0.05); }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+  }
+
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); margin-top: 12px; font-size: 12px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .results-card { grid-column: 1 / -1; animation-delay: 0.16s; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(18px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    appearance: none;
+  }
+
+  input[type="number"]:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,197,71,0.09);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    background: var(--border);
+    border: none;
+    padding: 0;
+  }
+
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  .range-val { font-size: 13px; color: var(--accent); min-width: 38px; text-align: right; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(34,40,54,0.7);
+  }
+
+  .toggle-label { font-size: 11px; color: #9aa3b2; }
+
+  .toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .sl {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--border);
+    border-radius: 21px;
+    transition: 0.2s;
+  }
+
+  .sl:before {
+    content: '';
+    position: absolute;
+    height: 15px; width: 15px;
+    left: 3px; bottom: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  input:checked + .sl { background: rgba(232,197,71,0.25); }
+  input:checked + .sl:before { transform: translateX(17px); background: var(--accent); }
+
+  /* Formula box */
+  .formula-box {
+    background: rgba(91,142,245,0.06);
+    border: 1px solid rgba(91,142,245,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    font-size: 11px;
+    line-height: 2;
+    color: #9aa3b2;
+  }
+
+  .formula-box .f-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .formula-box .f-line { display: flex; justify-content: space-between; padding: 2px 0; }
+  .formula-box .f-key { color: var(--muted); }
+  .formula-box .f-val { color: var(--text); font-weight: 500; }
+  .formula-box .f-sep { border-top: 1px solid rgba(91,142,245,0.15); margin: 6px 0; }
+
+  /* Notice */
+  .notice {
+    background: rgba(255,159,67,0.07);
+    border: 1px solid rgba(255,159,67,0.22);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 11px;
+    color: var(--orange);
+    line-height: 1.8;
+    margin-top: 16px;
+  }
+
+  .notice strong { color: #ffba6b; }
+
+  /* Results */
+  .result-main {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 800px) { .result-main { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 500px) { .result-main { grid-template-columns: repeat(2, 1fr); } }
+
+  .result-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .hl-gold   { border-color: rgba(232,197,71,0.35);  background: linear-gradient(145deg,rgba(232,197,71,0.07),var(--surface2)); }
+  .hl-green  { border-color: rgba(61,220,132,0.3);   background: linear-gradient(145deg,rgba(61,220,132,0.06),var(--surface2)); }
+  .hl-orange { border-color: rgba(255,159,67,0.3);   background: linear-gradient(145deg,rgba(255,159,67,0.06),var(--surface2)); }
+  .hl-blue   { border-color: rgba(91,142,245,0.3);   background: linear-gradient(145deg,rgba(91,142,245,0.06),var(--surface2)); }
+
+  .rl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .rv { font-family: 'Syne', sans-serif; font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+  .rv small { font-size: 0.45em; font-weight: 400; opacity: 0.6; }
+
+  .hl-gold .rv   { color: var(--accent); }
+  .hl-green .rv  { color: var(--green); }
+  .hl-orange .rv { color: var(--orange); }
+  .hl-blue .rv   { color: var(--accent2); }
+
+  /* Breakdown */
+  .breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  @media (max-width: 540px) { .breakdown { grid-template-columns: 1fr; } }
+
+  .bi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 13px;
+    background: var(--surface2);
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  .bi .bl { color: var(--muted); }
+  .bi .bv { font-weight: 500; }
+  .neg { color: var(--red); }
+  .pos { color: var(--green); }
+  .neu { color: var(--accent2); }
+  .org { color: var(--orange); }
+
+  .section-head {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    margin-top: 24px;
+  }
+
+  .ticket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+
+  .tc {
+    background: linear-gradient(135deg, #131a2e, #0f1520);
+    border: 1px solid #1e2d4a;
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tc::after { content: '🍽️'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.12; }
+  .tc .tl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  .tc .tv { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--accent2); }
+  .tc.warn { background: linear-gradient(135deg,#1e180d,#140f08); border-color: #3a2a0e; }
+  .tc.warn .tv { color: var(--orange); }
+
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+
+  /* Tax detail table */
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td { padding: 9px 12px; border-bottom: 1px solid rgba(34,40,54,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row { background: rgba(232,197,71,0.04); }
+  tr.total-row td { font-weight: 600; }
+  tr.sub-total-row { background: rgba(91,142,245,0.04); }
+  tr.sub-total-row td { font-weight: 600; }
+
+  .itag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .itag-red  { background: rgba(255,95,109,0.15); color: var(--red); }
+  .itag-blue { background: rgba(91,142,245,0.15); color: var(--accent2); }
+  .itag-org  { background: rgba(255,159,67,0.15); color: var(--orange); }
+  .itag-grn  { background: rgba(61,220,132,0.15); color: var(--green); }
+
+  /* Year box */
+  .year-box { margin-top: 20px; padding: 18px 20px; background: var(--surface2); border-radius: 10px; border: 1px solid var(--border); }
+  .year-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .year-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .year-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) { .year-grid { grid-template-columns: repeat(2, 1fr); } }
+  .yi .yl { font-size: 9px; color: var(--muted); margin-bottom: 4px; }
+  .yi .yv { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+
+  .calc-btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 15px;
+    background: var(--accent);
+    color: #080a0d;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.18s, transform 0.1s;
+  }
+
+  .calc-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .calc-btn:active { transform: translateY(0); }
+
+  .legal { text-align: center; margin-top: 44px; font-size: 10px; color: var(--muted); line-height: 2.2; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge-row">
+      <span class="badge badge-gold">România 2026</span>
+      <span class="badge badge-blue">Tichete masă 45 RON/zi</span>
+      <span class="badge badge-orange">CAS 25% · CASS 10% · Impozit 10%</span>
+    </div>
+    <h1>Calculator <span>Salariu</span><br>& Tichete de Masă</h1>
+    <p class="subtitle">// Formule corecte 2026 — CAS din brut · CASS și impozit din brut + tichete</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- COL 1: SALARIU -->
+    <div class="card">
+      <div class="card-title">Date Salariu</div>
+
+      <div class="form-group">
+        <label>Tip calcul</label>
+        <select id="calcType" onchange="calculate()">
+          <option value="brut_to_net">Brut → Net</option>
+          <option value="net_to_brut">Net dorit → Brut echivalent</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label id="salaryLabel">Salariu brut lunar (RON)</label>
+        <input type="number" id="salary" value="6000" min="0" step="100" oninput="calculate()">
+      </div>
+
+      <div class="form-group">
+        <label>Tip angajat</label>
+        <select id="employeeType" onchange="calculate()">
+          <option value="normal">Standard</option>
+          <option value="it">IT — scutit impozit venit</option>
+          <option value="constructii">Construcții (CAS 21,25%)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Persoane în întreținere</label>
+        <div class="range-row">
+          <input type="range" id="dependents" min="0" max="5" value="0"
+            oninput="document.getElementById('depVal').textContent=this.value; calculate()">
+          <span class="range-val" id="depVal">0</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Handicap grav / accentuat</label>
+        <select id="handicap" onchange="calculate()">
+          <option value="none">Nu</option>
+          <option value="yes">Da (deducere majorată)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ore normate / lună</label>
+        <input type="number" id="workedHours" value="168" min="1" max="200" oninput="calculate()">
+      </div>
+
+      <hr class="divider">
+
+      <div class="toggle-row">
+        <span class="toggle-label">Pilon III pensii private</span>
+        <label class="toggle">
+          <input type="checkbox" id="pilon3" onchange="togglePilon3()">
+          <span class="sl"></span>
+        </label>
+      </div>
+      <div id="pilon3Row" style="display:none; margin-top:12px">
+        <div class="form-group">
+          <label>Contribuție Pilon III / lună (RON)</label>
+          <input type="number" id="pilon3Amount" value="200" min="0" oninput="calculate()">
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Include 13-lea salariu (proiecție anuală)</span>
+        <label class="toggle">
+          <input type="checkbox" id="bonus13" onchange="calculate()">
+          <span class="sl"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- COL 2: TICHETE -->
+    <div class="card">
+      <div class="card-title">Tichete de Masă · 2026</div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Acordare tichete de masă</span>
+        <label class="toggle">
+          <input type="checkbox" id="hasTickets" checked onchange="toggleTickets()">
+          <span class="sl"></span>
+        </label>
+      </div>
+
+      <div id="ticketOptions" style="margin-top:18px">
+        <div class="form-group">
+          <label>Valoare tichet / zi (RON) — max 45 RON</label>
+          <input type="number" id="ticketValue" value="45" min="1" max="45" step="0.5"
+            oninput="capTicket(); calculate()">
+        </div>
+
+        <div class="form-group">
+          <label>Zile lucrătoare cu prezență / lună</label>
+          <div class="range-row">
+            <input type="range" id="workDays" min="1" max="23" value="21"
+              oninput="document.getElementById('wdVal').textContent=this.value; calculate()">
+            <span class="range-val" id="wdVal">21</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mod acordare</label>
+          <select id="ticketMode" onchange="calculate()">
+            <option value="electronic">Card electronic (Edenred, Benefit etc.)</option>
+            <option value="hartie">Tichete hârtie</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Formula vizuală -->
+      <div class="formula-box" id="formulaBox">
+        <div class="f-title">📐 Formule de calcul</div>
+        <div class="f-line"><span class="f-key">CAS</span><span class="f-val">= Brut × 25%</span></div>
+        <div class="f-line"><span class="f-key">CASS</span><span class="f-val">= (Brut + Tichete) × 10%</span></div>
+        <div class="f-line"><span class="f-key">Bază impozit</span><span class="f-val">= Brut + Tichete − CAS − CASS</span></div>
+        <div class="f-line"><span class="f-key">Impozit</span><span class="f-val">= Bază impozit × 10%</span></div>
+        <div class="f-sep"></div>
+        <div class="f-line"><span class="f-key">Salariu net</span><span class="f-val">= Brut − CAS − CASS − Impozit</span></div>
+        <div class="f-line"><span class="f-key">Tichete nete</span><span class="f-val">= Tichete brute (integral)</span></div>
+      </div>
+
+      <div class="notice" id="noticeIT" style="display:none">
+        <strong>ℹ️ Angajat IT:</strong> scutit de impozit pe venit — impozitul pe baza (brut+tichete) nu se aplică. CAS și CASS rămân.
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card results-card">
+      <div class="card-title">Rezultate Calcul</div>
+
+      <div class="result-main">
+        <div class="result-box">
+          <div class="rl">Salariu Brut</div>
+          <div class="rv" id="res-brut">— <small>RON</small></div>
+        </div>
+        <div class="result-box hl-blue">
+          <div class="rl">Tichete Brute</div>
+          <div class="rv" id="res-ticket-brut">— <small>RON</small></div>
+        </div>
+        <div class="result-box hl-gold">
+          <div class="rl">Salariu Net</div>
+          <div class="rv" id="res-net">— <small>RON</small></div>
+        </div>
+        <div class="result-box hl-orange">
+          <div class="rl">Tichete Nete</div>
+          <div class="rv" id="res-ticket-net">— <small>RON</small></div>
+        </div>
+        <div class="result-box hl-green">
+          <div class="rl">Total Încasat</div>
+          <div class="rv" id="res-total">— <small>RON</small></div>
+        </div>
+      </div>
+
+      <div class="breakdown" id="breakdownGrid"></div>
+
+      <div id="ticketSection">
+        <div class="section-head">📋 Detaliu Tichete de Masă</div>
+        <div class="ticket-grid" id="ticketGrid"></div>
+      </div>
+
+      <hr class="section-divider">
+
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">
+        Detaliu rețineri — pas cu pas
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Componentă</th>
+            <th>Formulă</th>
+            <th>Bază calcul</th>
+            <th>Sumă (RON)</th>
+          </tr>
+        </thead>
+        <tbody id="taxBody"></tbody>
+      </table>
+
+      <div class="year-box">
+        <div class="year-title">📅 Proiecție anuală</div>
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+
+      <button class="calc-btn" onclick="calculate()">↻ RECALCULEAZĂ</button>
+    </div>
+
+  </div>
+
+  <div class="legal">
+    Formule aplicate: CAS = Brut × 25% · CASS = (Brut + Tichete) × 10% · Impozit = (Brut + Tichete − CAS − CASS − Deducere) × 10%<br>
+    Salariu Net = Brut − CAS − CASS − Impozit · Tichete nete = Tichete brute (fără rețineri pe tichet)<br>
+    Limită tichete deductibilă angajator 2026: 45 RON/zi · Valori orientative — consultați un expert contabil autorizat.
+  </div>
+
+</div>
+
+<script>
+// ── Constante ──
+const CAS_NORMAL      = 0.25;
+const CAS_CONSTRUCTII = 0.2125;
+const CASS_RATE       = 0.10;
+const IMPOZIT_RATE    = 0.10;
+const TICKET_MAX      = 45;
+const SMIN            = 4050; // salariu minim estimat 2026
+
+function fmt(n) {
+  if (isNaN(n) || n == null) n = 0;
+  return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function capTicket() {
+  const el = document.getElementById('ticketValue');
+  if (parseFloat(el.value) > TICKET_MAX) el.value = TICKET_MAX;
+  if (parseFloat(el.value) < 0) el.value = 0;
+}
+
+function toggleTickets() {
+  document.getElementById('ticketOptions').style.display =
+    document.getElementById('hasTickets').checked ? 'block' : 'none';
+  calculate();
+}
+
+function togglePilon3() {
+  document.getElementById('pilon3Row').style.display =
+    document.getElementById('pilon3').checked ? 'block' : 'none';
+  calculate();
+}
+
+function getDeducere(brut, dependents, handicap) {
+  let base = 0;
+  if (brut <= SMIN) {
+    base = 1600;
+  } else if (brut < 5500) {
+    base = 1600 * (1 - (brut - SMIN) / (5500 - SMIN));
+  }
+  const depBonus = [0, 450, 900, 1350, 1800, 2250];
+  let total = base + (depBonus[Math.min(dependents, 5)] || 0);
+  if (handicap === 'yes') total = total * 1.5 + 300;
+  return Math.max(0, total);
+}
+
+/**
+ * FORMULE PRINCIPALE:
+ *
+ * CAS       = brut × casRate
+ * CASS      = (brut + tichete) × 10%
+ * Impozit   = [(brut + tichete) - CAS - CASS - Deducere] × 10%  (0 pentru IT)
+ * Salariu net = brut - CAS - CASS - Impozit
+ * Tichete nete = tichete brute (fără nicio reținere pe tichet)
+ */
+function calcAll(brut, tichete, empType, dependents, handicap) {
+  const casRate     = empType === 'constructii' ? CAS_CONSTRUCTII : CAS_NORMAL;
+  const cas         = brut * casRate;
+  const cass        = (brut + tichete) * CASS_RATE;
+  const deducere    = getDeducere(brut, dependents, handicap);
+  const bazaImpozit = Math.max(0, (brut + tichete) - cas - cass - deducere);
+  const impozit     = empType === 'it' ? 0 : bazaImpozit * IMPOZIT_RATE;
+  const salariuNet  = brut - cas - cass - impozit;
+  const ticheteNete = tichete; // integral
+
+  return {
+    brut, tichete, ticheteNete,
+    casRate, cas, cass, deducere,
+    bazaImpozit, impozit,
+    salariuNet,
+    total: salariuNet + ticheteNete
+  };
+}
+
+function calculate() {
+  const calcType    = document.getElementById('calcType').value;
+  const rawSalary   = parseFloat(document.getElementById('salary').value) || 0;
+  const empType     = document.getElementById('employeeType').value;
+  const handicap    = document.getElementById('handicap').value;
+  const dependents  = parseInt(document.getElementById('dependents').value) || 0;
+  const workedHours = parseFloat(document.getElementById('workedHours').value) || 168;
+  const hasTickets  = document.getElementById('hasTickets').checked;
+  const ticketVal   = Math.min(parseFloat(document.getElementById('ticketValue').value) || 0, TICKET_MAX);
+  const workDays    = parseInt(document.getElementById('workDays').value) || 21;
+  const p3Enabled   = document.getElementById('pilon3').checked;
+  const p3Amount    = p3Enabled ? (parseFloat(document.getElementById('pilon3Amount').value) || 0) : 0;
+  const bonus13     = document.getElementById('bonus13').checked;
+
+  document.getElementById('salaryLabel').textContent =
+    calcType === 'brut_to_net' ? 'Salariu brut lunar (RON)' : 'Salariu net dorit (RON)';
+
+  // Notificare IT
+  document.getElementById('noticeIT').style.display = empType === 'it' ? 'block' : 'none';
+
+  const tichete = hasTickets ? ticketVal * workDays : 0;
+
+  let r;
+  if (calcType === 'brut_to_net') {
+    r = calcAll(rawSalary, tichete, empType, dependents, handicap);
+  } else {
+    // iterativ: găsim brut-ul care dă net-ul dorit
+    let brutEst = rawSalary * 1.6;
+    for (let i = 0; i < 120; i++) {
+      const tmp  = calcAll(brutEst, tichete, empType, dependents, handicap);
+      const diff = rawSalary - tmp.salariuNet;
+      if (Math.abs(diff) < 0.005) break;
+      brutEst += diff * 0.8;
+    }
+    r = calcAll(brutEst, tichete, empType, dependents, handicap);
+  }
+
+  // Pilon3 scade din net (după celelalte calcule)
+  const salariuNetFinal = r.salariuNet - p3Amount;
+  const totalFinal      = salariuNetFinal + r.ticheteNete;
+
+  // ── Boxes ──
+  document.getElementById('res-brut').innerHTML       = fmt(r.brut)         + ' <small>RON</small>';
+  document.getElementById('res-ticket-brut').innerHTML= fmt(r.tichete)      + ' <small>RON</small>';
+  document.getElementById('res-net').innerHTML        = fmt(salariuNetFinal) + ' <small>RON</small>';
+  document.getElementById('res-ticket-net').innerHTML = fmt(r.ticheteNete)  + ' <small>RON</small>';
+  document.getElementById('res-total').innerHTML      = fmt(totalFinal)     + ' <small>RON</small>';
+
+  // ── Breakdown ──
+  const totalRetineri = r.cas + r.cass + r.impozit + p3Amount;
+  const costAngajator = r.brut + r.brut * 0.0025 + tichete;
+
+  document.getElementById('breakdownGrid').innerHTML = `
+    <div class="bi"><span class="bl">CAS (${(r.casRate*100).toFixed(2)}%) din brut</span><span class="bv neg">-${fmt(r.cas)} RON</span></div>
+    <div class="bi"><span class="bl">CASS (10%) din brut+tichete</span><span class="bv neg">-${fmt(r.cass)} RON</span></div>
+    <div class="bi"><span class="bl">Impozit (${empType==='it'?'0':'10'}%) pe bază</span><span class="bv neg">-${fmt(r.impozit)} RON</span></div>
+    <div class="bi"><span class="bl">Total rețineri din salariu</span><span class="bv neg">-${fmt(totalRetineri)} RON</span></div>
+    <div class="bi"><span class="bl">Tarif orar net</span><span class="bv neu">${fmt(salariuNetFinal / workedHours)} RON/h</span></div>
+    <div class="bi"><span class="bl">Cost total angajator</span><span class="bv pos">~${fmt(costAngajator)} RON</span></div>
+  `;
+
+  // ── Ticket section ──
+  const ts = document.getElementById('ticketSection');
+  if (hasTickets) {
+    ts.style.display = '';
+    document.getElementById('ticketGrid').innerHTML = `
+      <div class="tc"><div class="tl">Valoare / zi</div><div class="tv">${fmt(ticketVal)} RON</div></div>
+      <div class="tc"><div class="tl">Zile acordate</div><div class="tv">${workDays} zile</div></div>
+      <div class="tc"><div class="tl">Tichete brute</div><div class="tv">${fmt(tichete)} RON</div></div>
+      <div class="tc warn"><div class="tl">CASS din tichete*</div><div class="tv">${fmt(tichete * CASS_RATE)} RON</div></div>
+      <div class="tc warn"><div class="tl">Impozit din tichete*</div><div class="tv">${fmt(empType === 'it' ? 0 : tichete * IMPOZIT_RATE)} RON</div></div>
+      <div class="tc"><div class="tl">Tichete nete (integral)</div><div class="tv">${fmt(r.ticheteNete)} RON</div></div>
+    `;
+  } else {
+    ts.style.display = 'none';
+  }
+
+  // ── Tax table ──
+  const isIT = empType === 'it';
+  const bazaBrut    = r.brut;
+  const bazaBrutTic = r.brut + tichete;
+
+  document.getElementById('taxBody').innerHTML = `
+    <tr>
+      <td><strong>1. CAS</strong><span class="itag itag-blue">Pensii</span></td>
+      <td>Brut × ${(r.casRate*100).toFixed(2)}%</td>
+      <td>${fmt(bazaBrut)} RON</td>
+      <td class="neg">-${fmt(r.cas)}</td>
+    </tr>
+    <tr>
+      <td><strong>2. CASS</strong><span class="itag itag-red">Sănătate</span></td>
+      <td>(Brut + Tichete) × 10%</td>
+      <td>${fmt(bazaBrutTic)} RON</td>
+      <td class="neg">-${fmt(r.cass)}</td>
+    </tr>
+    <tr>
+      <td><strong>3. Deducere personală</strong></td>
+      <td>—</td>
+      <td>${dependents} pers. întreținere${handicap==='yes'?' · handicap':''}</td>
+      <td class="pos">-${fmt(r.deducere)}</td>
+    </tr>
+    <tr>
+      <td><strong>4. Bază impozit</strong></td>
+      <td>(Brut + Tichete) − CAS − CASS − Ded.</td>
+      <td>${fmt(bazaBrutTic)} − ${fmt(r.cas)} − ${fmt(r.cass)} − ${fmt(r.deducere)}</td>
+      <td>${fmt(r.bazaImpozit)}</td>
+    </tr>
+    <tr>
+      <td><strong>5. Impozit venit</strong></td>
+      <td>${isIT ? '0% — IT scutit' : 'Bază × 10%'}</td>
+      <td>${isIT ? '—' : 'Baza: ' + fmt(r.bazaImpozit) + ' RON'}</td>
+      <td class="neg">-${fmt(r.impozit)}</td>
+    </tr>
+    ${p3Amount > 0 ? `
+    <tr>
+      <td><strong>6. Pilon III</strong><span class="itag itag-blue">Voluntar</span></td>
+      <td>Contribuție fixă</td>
+      <td>—</td>
+      <td class="neg">-${fmt(p3Amount)}</td>
+    </tr>` : ''}
+    <tr class="sub-total-row">
+      <td colspan="3"><strong>Salariu Net = Brut − CAS − CASS − Impozit${p3Amount>0?' − Pilon III':''}</strong></td>
+      <td class="pos"><strong>${fmt(salariuNetFinal)}</strong></td>
+    </tr>
+    ${hasTickets ? `
+    <tr>
+      <td><strong>Tichete de masă</strong><span class="itag itag-grn">integral</span></td>
+      <td>Brute = Nete</td>
+      <td>${workDays} zile × ${fmt(ticketVal)} RON</td>
+      <td class="org">${fmt(r.ticheteNete)}</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3"><strong>TOTAL ÎNCASAT = Net Salariu + Tichete</strong></td>
+      <td class="pos"><strong>${fmt(totalFinal)}</strong></td>
+    </tr>` : ''}
+  `;
+
+  // ── Year ──
+  const months = 12 + (bonus13 ? 1 : 0);
+  document.getElementById('yearGrid').innerHTML = `
+    <div class="yi"><div class="yl">Brut anual</div><div class="yv" style="color:var(--accent2)">${fmt(r.brut * 12)} RON</div></div>
+    <div class="yi"><div class="yl">Net anual</div><div class="yv" style="color:var(--accent)">${fmt(salariuNetFinal * months)} RON</div></div>
+    <div class="yi"><div class="yl">Tichete / an</div><div class="yv" style="color:var(--orange)">${fmt(r.ticheteNete * 12)} RON</div></div>
+    <div class="yi"><div class="yl">Total / an</div><div class="yv" style="color:var(--green)">${fmt(salariuNetFinal * months + r.ticheteNete * 12)} RON</div></div>
+    <div class="yi"><div class="yl">Rețineri / an</div><div class="yv" style="color:var(--red)">${fmt(totalRetineri * 12)} RON</div></div>
+  `;
+}
+
+calculate();
+</script>
+</body>
+</html>
